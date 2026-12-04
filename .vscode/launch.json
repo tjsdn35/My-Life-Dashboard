@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-AiLifeApplication<Ai-Life>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.woolife.Ai.Life.AiLifeApplication",
+            "projectName": "Ai-Life",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

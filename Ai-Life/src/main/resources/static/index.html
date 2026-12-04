@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 라이프 대시보드</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <script src="/js/app.js" defer></script>
+    <script src="/js/chat.js" defer></script>
+  </head>
+  <body>
+    <div class="page">
+      <!-- 1. 상단 헤더: 서비스 제목 & 오늘 날짜 -->
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">MY DAILY SPACE · AI ASSISTANT</p>
+          <h1>나의 AI 라이프 대시보드</h1>
+          <p class="subtitle">
+            오늘의 할 일을 관리하고 AI 코치에게 일정 정리를 맡겨 보세요.
+          </p>
+        </div>
+        <div class="header-right">
+          <span class="ai-badge">● LOCAL AI READY</span>
+          <div class="today-box">
+            <span class="today-label">TODAY</span>
+            <strong id="todayDate">날짜를 불러오는 중...</strong>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <!-- 2. 요약 대시보드 카드 (3열 Grid) -->
+        <section class="summary-grid" aria-label="오늘의 현황">
+          <article class="summary-card">
+            <span class="summary-label">전체 할 일</span>
+            <strong id="totalCount">0</strong>
+            <span class="summary-unit">개</span>
+          </article>
+
+          <article class="summary-card">
+            <span class="summary-label">완료한 일</span>
+            <strong id="doneCount">0</strong>
+            <span class="summary-unit">개</span>
+          </article>
+
+          <article class="summary-card progress-card">
+            <div class="progress-heading">
+              <span class="summary-label">오늘의 완료율</span>
+              <strong id="progressText">0%</strong>
+            </div>
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-label="할 일 완료율"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+              id="progressBar"
+            >
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+          </article>
+        </section>
+
+        <!-- 3. 메인 작업 영역: 좌측(할 일 & 메모) / 우측(AI 코치 채팅) -->
+        <div class="workspace-grid">
+          <!-- [좌측 컬럼] 할 일 관리 + 오늘의 메모 -->
+          <div class="left-column">
+            <section class="panel task-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">MY TASKS</p>
+                  <h2>오늘의 할 일</h2>
+                </div>
+                <span class="small-chip">하나씩 완료하기</span>
+              </div>
+
+              <form id="taskForm" class="task-form">
+                <label class="sr-only" for="taskInput">새로운 할 일</label>
+                <input
+                  id="taskInput"
+                  type="text"
+                  maxlength="100"
+                  placeholder="예: Spring AI 프로젝트 30분 실습하기"
+                  autocomplete="off"
+                />
+                <button type="submit" class="primary-button">+ 추가</button>
+              </form>
+
+              <div class="filter-row" aria-label="할 일 필터">
+                <button
+                  type="button"
+                  class="filter-button active"
+                  data-filter="all"
+                >
+                  전체
+                </button>
+                <button
+                  type="button"
+                  class="filter-button"
+                  data-filter="active"
+                >
+                  진행 중
+                </button>
+                <button type="button" class="filter-button" data-filter="done">
+                  완료
+                </button>
+              </div>
+
+              <ul id="taskList" class="task-list" aria-live="polite"></ul>
+              <p id="emptyMessage" class="empty-message">
+                아직 등록한 할 일이 없어요. 첫 번째 할 일을 추가해 보세요!
+              </p>
+            </section>
+
+            <section class="panel memo-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">MY MEMO</p>
+                  <h2>오늘의 메모</h2>
+                </div>
+                <span class="memo-icon" aria-hidden="true">✎</span>
+              </div>
+              <label class="sr-only" for="memoInput">오늘의 메모</label>
+              <textarea
+                id="memoInput"
+                rows="5"
+                placeholder="오늘 기억하고 싶은 일이나 아이디어를 자유롭게 적어 보세요."
+              ></textarea>
+              <p id="memoStatus" class="memo-status">자동 저장 대기 중...</p>
+            </section>
+          </div>
+
+          <!-- [우측 컬럼] AI 비서 채팅창 -->
+          <section class="panel chat-panel" aria-label="AI 코치 채팅">
+            <div class="chat-header">
+              <div class="ai-avatar">AI</div>
+              <div>
+                <h2>AI 일정 코치</h2>
+                <p>LM Studio 로컬 모델과 연결되어 있어요</p>
+              </div>
+            </div>
+
+            <div id="chatMessages" class="chat-messages" aria-live="polite">
+              <article class="message assistant-message">
+                <div class="message-name">AI 코치</div>
+                <div class="bubble">
+                  안녕하세요! 오늘의 할 일 우선순위를 정하거나 새로운 일정을
+                  추가하고 싶다면 편하게 말씀해 주세요.
+                </div>
+              </article>
+            </div>
+
+            <form id="chatForm" class="chat-form">
+              <label class="sr-only" for="messageInput">AI에게 질문 입력</label>
+              <textarea
+                id="messageInput"
+                rows="2"
+                placeholder="AI에게 질문하거나 할 일 추가를 요청하세요. (Enter: 전송)"
+                required
+              ></textarea>
+              <button id="sendButton" type="submit" class="chat-send-button">
+                전송
+              </button>
+            </form>
+          </section>
+        </div>
+      </main>
+
+      <footer>
+        <p>
+          나의 AI 라이프 대시보드 · HTML · CSS · JS · Spring Boot · Spring AI
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>

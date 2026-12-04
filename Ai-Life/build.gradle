@@ -14,29 +14,49 @@ java {
 }
 
 repositories {
-	mavenCentral()
+    // 라이브러리를 다운로드할 기본 중앙 저장소
+    mavenCentral()
 }
 
 ext {
-	set('springAiVersion', "2.1.0")
+    // Spring Boot 4.2.0 환경과 호환되는 Spring AI 버전 지정
+    set('springAiVersion', "2.1.0")
 }
 
 dependencies {
-	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
-	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
-	implementation 'org.springframework.ai:spring-ai-starter-model-openai'
-	developmentOnly 'org.springframework.boot:spring-boot-devtools'
-	testImplementation 'org.springframework.boot:spring-boot-starter-thymeleaf-test'
-	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // 1. HTML 화면 렌더링(템플릿 엔진)을 위한 Thymeleaf 의존성
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+
+    // 2. 웹 페이지(static) 제공 및 REST API(@RestController) 구축용 Spring MVC
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+
+    // 3. [가이드 추가] 요청 데이터 유효성 검증 (@Valid, @NotBlank 등 사용 시 필수)
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // 4. OpenAI 호환 API(로컬 LM Studio 등)와 통신하기 위한 Spring AI 핵심 스타터
+    implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+
+    // 5. 코드 및 HTML 수정 시 서버를 빠르게 자동 재시작해 주는 개발 편의 도구
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+    // 6. [추후 3단계 DB 연동 시 주석 해제] SQLite 및 JDBC 사용 시 필요
+    // implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    // runtimeOnly 'org.xerial:sqlite-jdbc:3.47.1.0'
+
+    // 7. Thymeleaf 및 웹 MVC 기능 단위 테스트를 위한 도구
+    testImplementation 'org.springframework.boot:spring-boot-starter-thymeleaf-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 dependencyManagement {
-	imports {
-		mavenBom "org.springframework.ai:spring-ai-bom:${springAiVersion}"
-	}
+    imports {
+        // Spring AI 관련 라이브러리들의 버전을 위에서 선언한 springAiVersion(2.1.0)으로 통합 관리(BOM)
+        mavenBom "org.springframework.ai:spring-ai-bom:${springAiVersion}"
+    }
 }
 
 tasks.named('test') {
-	useJUnitPlatform()
+    // JUnit 5 플랫폼을 사용하여 테스트 실행
+    useJUnitPlatform()
 }
